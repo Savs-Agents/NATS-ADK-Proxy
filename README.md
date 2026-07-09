@@ -45,6 +45,18 @@ See [`examples/echoagent`](examples/echoagent) for a complete, runnable
 program using a deterministic no-LLM agent (no API key required) — useful for
 manually exercising the proxy against a local `nats-server`.
 
+For a real, interactive demo, see [`examples/geminicli`](examples/geminicli):
+it prompts for a Gemini API key, wires a real `llmagent`-backed ADK agent
+through the proxy (with its own embedded NATS server, so nothing else needs
+to be running), and gives you a REPL to chat with it — entirely over NATS.
+
+```sh
+go run ./examples/geminicli
+```
+
+Get a key at https://ai.google.dev/gemini-api/docs/api-key. The key is only
+kept in memory for the process's lifetime and is never written to disk.
+
 ## Wire protocol
 
 Any NATS client can talk to the gateway directly; this is the full contract
