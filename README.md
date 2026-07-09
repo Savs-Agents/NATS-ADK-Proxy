@@ -14,7 +14,7 @@ not a reimplementation).
 ## Install
 
 ```sh
-go get github.com/xSaVageAU/NATS-ADK-Proxy
+go get github.com/Savs-Agents/NATS-ADK-Proxy
 ```
 
 ## Usage
@@ -100,7 +100,7 @@ Published with a reply subject set (standard `nats.Request`):
 
 ## Packages
 
-- `github.com/xSaVageAU/NATS-ADK-Proxy` — `adkproxy.Config` / `adkproxy.New` / `(*Proxy).Run`, the main entry point.
+- `github.com/Savs-Agents/NATS-ADK-Proxy` — `adkproxy.Config` / `adkproxy.New` / `(*Proxy).Run`, the main entry point.
 - `.../protocol` — subject builders and NATS header constants; the wire spec.
 - `.../client` — a thin, optional Go convenience client over the protocol.
 - `.../examples/echoagent` — a runnable example with a no-LLM test agent.

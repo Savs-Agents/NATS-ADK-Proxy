@@ -6,7 +6,7 @@ import (
 
 	"github.com/nats-io/nats.go"
 
-	"github.com/xSaVageAU/NATS-ADK-Proxy/protocol"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/protocol"
 )
 
 func TestRESTSubjectRoundTrip(t *testing.T) {

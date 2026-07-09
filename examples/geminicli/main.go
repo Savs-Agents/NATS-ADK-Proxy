@@ -28,8 +28,8 @@ import (
 	"google.golang.org/adk/v2/model/gemini"
 	"google.golang.org/adk/v2/session"
 
-	adkproxy "github.com/xSaVageAU/NATS-ADK-Proxy"
-	"github.com/xSaVageAU/NATS-ADK-Proxy/client"
+	adkproxy "github.com/Savs-Agents/NATS-ADK-Proxy"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/client"
 )
 
 const (
@@ -45,7 +45,7 @@ func main() {
 		fatal("no API key entered")
 	}
 
-	model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{APIKey: apiKey})
+	model, err := gemini.NewModel(ctx, "gemini-3.1-flash-lite", &genai.ClientConfig{APIKey: apiKey})
 	if err != nil {
 		fatal("create gemini model: %v", err)
 	}

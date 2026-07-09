@@ -17,8 +17,8 @@ import (
 
 	"google.golang.org/adk/v2/cmd/launcher"
 
-	"github.com/xSaVageAU/NATS-ADK-Proxy/internal/backend"
-	"github.com/xSaVageAU/NATS-ADK-Proxy/internal/gateway"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/internal/backend"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/internal/gateway"
 )
 
 // Config configures a Proxy.

@@ -1,4 +1,4 @@
-module github.com/xSaVageAU/NATS-ADK-Proxy
+module github.com/Savs-Agents/NATS-ADK-Proxy
 
 go 1.26.3
 

@@ -17,8 +17,8 @@ import (
 	"google.golang.org/adk/v2/cmd/launcher"
 	"google.golang.org/adk/v2/session"
 
-	adkproxy "github.com/xSaVageAU/NATS-ADK-Proxy"
-	"github.com/xSaVageAU/NATS-ADK-Proxy/client"
+	adkproxy "github.com/Savs-Agents/NATS-ADK-Proxy"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/client"
 )
 
 func startTestNATS(t *testing.T) *nats.Conn {

@@ -22,7 +22,7 @@ import (
 	"google.golang.org/adk/v2/cmd/launcher"
 	"google.golang.org/adk/v2/session"
 
-	adkproxy "github.com/xSaVageAU/NATS-ADK-Proxy"
+	adkproxy "github.com/Savs-Agents/NATS-ADK-Proxy"
 )
 
 func main() {

@@ -10,8 +10,8 @@ import (
 	natsserver "github.com/nats-io/nats-server/v2/server"
 	"github.com/nats-io/nats.go"
 
-	"github.com/xSaVageAU/NATS-ADK-Proxy/client"
-	"github.com/xSaVageAU/NATS-ADK-Proxy/internal/gateway"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/client"
+	"github.com/Savs-Agents/NATS-ADK-Proxy/internal/gateway"
 )
 
 func startTestNATS(t *testing.T) *nats.Conn {
