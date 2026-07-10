@@ -12,7 +12,7 @@ convenience for Go consumers.
 
 The gateway that actually serves this contract (spinning up a real ADK REST
 server on a loopback port and reverse-proxying NATS traffic to it) lives in
-[Botson-ADKv2](https://github.com/xSaVageAU/Botson-ADKv2)'s
+[Botson-ADKv2](https://github.com/Savs-Agents/Botson-ADKv2)'s
 `internal/adkgateway` — this repo used to host that code too, but it only
 ever had one consumer, so it moved in-repo where it's easier to adapt.
 `protocol` and `client` stayed here since a second project,
