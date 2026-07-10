@@ -20,6 +20,26 @@ import (
 // reachable before giving up.
 const ReadyTimeout = 15 * time.Second
 
+// serverWriteTimeout and serverIdleTimeout override the launcher's own
+// defaults (15s write, 60s idle -- see cmd/launcher/web/web.go's flag
+// registration in the vendored ADK module). Go's http.Server.WriteTimeout
+// bounds the entire handler execution, not just byte-writing -- for
+// /api/run, the handler runs the whole agent turn (every LLM round trip and
+// tool call) before writing anything, so the 15s default silently severs
+// the connection mid-turn for any real multi-tool-call turn. That produces
+// a confusing symptom one layer up: the gateway's HTTPClient.Do sees the
+// killed connection as a plain EOF, and the backend's own log shows
+// "superfluous response.WriteHeader call" from the encode that failed
+// against the now-dead connection. serverIdleTimeout is bumped alongside
+// it since the gateway's http.DefaultClient pools keep-alive connections
+// with a 90s IdleConnTimeout -- if the server's idle timeout were shorter,
+// it could close a connection the client still thinks is live, causing the
+// same EOF for a request that just happened to follow an idle gap.
+const (
+	serverWriteTimeout = 10 * time.Minute
+	serverIdleTimeout  = 10 * time.Minute
+)
+
 // Backend is a running ADK prod launcher instance.
 type Backend struct {
 	baseURL string
@@ -49,7 +69,12 @@ func Start(ctx context.Context, cfg launcher.Config, port int) (*Backend, error)
 		done:    make(chan struct{}),
 	}
 
-	args := []string{"-port", strconv.Itoa(port), "api", "a2a"}
+	args := []string{
+		"-port", strconv.Itoa(port),
+		"-write-timeout", serverWriteTimeout.String(),
+		"-idle-timeout", serverIdleTimeout.String(),
+		"api", "a2a",
+	}
 	go func() {
 		b.err = prod.NewLauncher().Execute(ctx, &cfg, args)
 		close(b.done)
