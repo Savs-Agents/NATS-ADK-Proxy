@@ -1,70 +1,44 @@
 # NATS-ADK-Proxy
 
-A Go library that fronts a [Google ADK v2](https://pkg.go.dev/google.golang.org/adk/v2)
-agent — served via `google.golang.org/adk/v2/cmd/launcher/prod` (its REST API
-and A2A protocol) — with a [NATS](https://nats.io) gateway, so any NATS
-consumer, in any language, can invoke the agent as a microservice without
-speaking HTTP directly.
+The wire contract for invoking a [Google ADK v2](https://pkg.go.dev/google.golang.org/adk/v2)
+agent's REST/A2A surface over [NATS](https://nats.io) request-reply, plus a
+thin, optional Go client for it.
 
-It runs the real `prod` launcher on a loopback port and reverse-proxies NATS
-request-reply traffic to it, so REST/A2A behavior always matches upstream ADK
-exactly (CORS, telemetry wiring, route set, etc. all come from Google's code,
-not a reimplementation).
+Bodies are forwarded byte-for-byte — no envelope, no base64 — via NATS
+message headers carrying the rest of the HTTP semantics, so REST/A2A/JSON-RPC
+clients work against it unmodified. Any NATS client, in any language, can
+implement the protocol directly; the `client` package here is just a
+convenience for Go consumers.
+
+The gateway that actually serves this contract (spinning up a real ADK REST
+server on a loopback port and reverse-proxying NATS traffic to it) lives in
+[Botson-ADKv2](https://github.com/xSaVageAU/Botson-ADKv2)'s
+`internal/adkgateway` — this repo used to host that code too, but it only
+ever had one consumer, so it moved in-repo where it's easier to adapt.
+`protocol` and `client` stayed here since a second project,
+[Botson-TUI](https://github.com/Savs-Agents/Botson-TUI), depends on `client`
+directly, and both packages are deliberately dependency-light (no
+`google.golang.org/adk/v2` or `genai` imports at all) so a thin Go client
+doesn't have to pull in Botson's full stack just to talk NATS.
 
 ## Install
 
 ```sh
-go get github.com/Savs-Agents/NATS-ADK-Proxy
+go get github.com/Savs-Agents/NATS-ADK-Proxy/client
 ```
 
 ## Usage
 
 ```go
-loader := agent.NewSingleLoader(myAgent) // your google.golang.org/adk/v2 agent
-
 nc, _ := nats.Connect(nats.DefaultURL)
+c := client.New(nc)
 
-p, err := adkproxy.New(adkproxy.Config{
-    NATSConn: nc,
-    ADK: launcher.Config{
-        AgentLoader:    loader,
-        SessionService: session.InMemoryService(),
-    },
-})
-if err != nil {
-    log.Fatal(err)
-}
-
-ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-defer stop()
-
-log.Fatal(p.Run(ctx)) // blocks until ctx is cancelled
+resp, err := c.Do(ctx, http.MethodGet, "/api/list-apps", nil, nil)
 ```
-
-See [`examples/echoagent`](examples/echoagent) for a complete, runnable
-program using a deterministic no-LLM agent (no API key required) — useful for
-manually exercising the proxy against a local `nats-server`.
-
-For a real, interactive demo, see [`examples/geminicli`](examples/geminicli):
-it prompts for a Gemini API key, wires a real `llmagent`-backed ADK agent
-through the proxy (with its own embedded NATS server, so nothing else needs
-to be running), and gives you a REPL to chat with it — entirely over NATS.
-
-```sh
-go run ./examples/geminicli
-```
-
-Get a key at https://ai.google.dev/gemini-api/docs/api-key. The key is only
-kept in memory for the process's lifetime and is never written to disk.
 
 ## Wire protocol
 
-Any NATS client can talk to the gateway directly; this is the full contract
-(also documented via godoc on the `protocol` package).
-
-Bodies are forwarded byte-for-byte — no envelope, no base64 — via NATS
-message headers carrying the rest of the HTTP semantics, so REST/A2A/JSON-RPC
-clients work against it unmodified.
+This is the full contract (also documented via godoc on the `protocol` package).
 
 ### Subjects
 
@@ -100,24 +74,8 @@ Published with a reply subject set (standard `nats.Request`):
 
 ## Packages
 
-- `github.com/Savs-Agents/NATS-ADK-Proxy` — `adkproxy.Config` / `adkproxy.New` / `(*Proxy).Run`, the main entry point.
 - `.../protocol` — subject builders and NATS header constants; the wire spec.
 - `.../client` — a thin, optional Go convenience client over the protocol.
-- `.../examples/echoagent` — a runnable example with a no-LLM test agent.
-
-## Scope / limitations
-
-- **Streaming** (`run_sse`, A2A `message/stream`/`tasks/resubscribe`) is not
-  yet implemented — only request-reply calls are proxied. The protocol is
-  designed to extend to multi-message streamed replies without a breaking
-  change later.
-- **Message size**: NATS's default `max_payload` (~1MB) applies to forwarded
-  bodies; large artifact uploads/downloads may need a higher `max_payload` on
-  the NATS server.
-- **Auth**: the gateway forwards whatever headers the caller supplies
-  straight through to ADK's REST/A2A layer as-is. NATS-level authorization
-  (accounts/permissions restricting which subjects a client may use) is left
-  to the operator's NATS server configuration.
 
 ## Development
 
@@ -126,7 +84,3 @@ go build ./...
 go vet ./...
 go test ./...
 ```
-
-Tests spin up an embedded `nats-server` and a real `prod` launcher instance
-against a deterministic, LLM-free test agent — no external services or API
-keys required.
